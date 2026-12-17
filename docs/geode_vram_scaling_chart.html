@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEODE-PoC Measured Training VRAM Scaling (RTX 5070)</title>
+  <style>
+    :root {
+      --background: #0f172a; --card: #1e293b; --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8; --border: #334155; --card-border: #334155;
+      --chart-1: #3b82f6; --chart-2: #10b981; --chart-3: #a855f7;
+      --error: #ef4444; --warning: #f59e0b; --success: #22c55e;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff; --card: #f8fafc; --foreground: #0f172a;
+        --muted-foreground: #475569; --border: #cbd5e1; --card-border: #e2e8f0;
+        --chart-1: #2563eb; --chart-2: #059669; --chart-3: #7c3aed;
+        --error: #dc2626; --warning: #d97706; --success: #16a34a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: var(--background); color: var(--foreground); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border); margin-bottom: 12px; }
+    .title { font-size: 17px; font-weight: 600; }
+    .sub { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted-foreground); }
+    .controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    .chart-box { position: relative; width: 100%; }
+    svg { width: 100%; height: auto; display: block; }
+    .tooltip { position: absolute; pointer-events: none; display: none; z-index: 10; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); max-width: 280px; }
+    .tip-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 2px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .legend { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--card-border); font-size: 12px; color: var(--muted-foreground); }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 14px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 12px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--card-border); }
+    th { color: var(--muted-foreground); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div>
+          <div class="title">Training GPU Memory Scaling: Standard Full-Model vs. GEODE-PoC (RTX 5070)</div>
+          <div class="sub">Measured GEODE peaks and optional analytical references with 1.5 GiB assumed overhead</div>
+        </div>
+        <div class="controls">
+          <label><input id="tog-std" type="checkbox" /> Show AdamW estimates</label>
+          <label><input id="tog-pack" type="checkbox" checked /> Dense-Packed Growth</label>
+        </div>
+      </div>
+      <div class="chart-box">
+        <svg id="vram-svg" viewBox="0 0 840 360" role="img" aria-label="Measured GEODE training GPU VRAM scaling chart"></svg>
+        <div id="tooltip" class="tooltip"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-items">
+          <span><svg width="22" height="10" style="vertical-align:middle;margin-right:5px"><line x1="0" y1="5" x2="22" y2="5" stroke="var(--chart-1)" stroke-width="2.4"/><circle cx="11" cy="5" r="3.2" fill="var(--chart-1)"/></svg>GEODE All-Locked 2-bit (NTP)</span>
+          <span><svg width="22" height="10" style="vertical-align:middle;margin-right:5px"><line x1="0" y1="5" x2="22" y2="5" stroke="var(--chart-3)" stroke-width="2.4"/><polygon points="11,1.5 14.5,5 11,8.5 7.5,5" fill="var(--chart-3)"/></svg>GEODE All-Locked Dense-Packed</span>
+          <span><svg width="22" height="10" style="vertical-align:middle;margin-right:5px"><line x1="0" y1="5" x2="22" y2="5" stroke="var(--error)" stroke-width="2.2"/></svg>Estimated FP32 AdamW (~14.9 GiB/B)</span>
+          <span><svg width="22" height="10" style="vertical-align:middle;margin-right:5px"><line x1="0" y1="5" x2="22" y2="5" stroke="var(--warning)" stroke-width="2.2" stroke-dasharray="6 2.5 1.8 2.5"/></svg>Estimated BF16 + FP32 AdamW (~13.0 GiB/B)</span>
+        </div>
+        <span class="mono">RTX 5070 Ceiling: 11.49 GiB</span>
+      </div>
+      <table>
+        <thead><tr><th>Series</th><th>Tested Size</th><th>Peak VRAM</th><th>Config</th><th>Benchmark</th></tr></thead>
+        <tbody id="data-rows"></tbody>
+      </table>
+      <p><a href="benchmark_evidence.md">Run-level benchmark evidence</a></p>
+    </div>
+  </div>
+  <script>
+    const GPU_CEILING_GIB = 11.49;
+    const MEASURED_DATA = {
+      geode_packed_ntp: [
+        { paramsB: 1.1718, gib: 4.89, mb: 5004.8, label: "1.172B (12->13 banks, 84.9M delta)", source: "1B sequential bench (C1 Math)" },
+        { paramsB: 1.2567, gib: 5.01, mb: 5126.7, label: "1.257B (13->14 banks, 84.9M delta)", source: "1B sequential bench (C2 Code)" },
+      ],
+      geode_dense_packed: [
+        { paramsB: 1.1718, gib: 5.24, mb: 5368.8, label: "1.172B dense-packed growth", source: "Short packed sample (C1 Math)" },
+        { paramsB: 1.2567, gib: 5.29, mb: 5414.4, label: "1.257B dense-packed growth", source: "Short packed sample (C2 Code)" },
+      ],
+    };
+    const STD_FP32_GIB = (pB) => 14.90 * pB + 1.5;
+    const STD_BF16_GIB = (pB) => 13.04 * pB + 1.5;
+    const svg = document.getElementById("vram-svg"), tooltip = document.getElementById("tooltip");
+    const tbody = document.getElementById("data-rows"), NS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs = {}, text = null) { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v)); if (text !== null) n.textContent = text; return n; }
+    function showTip(evt, title, rows) {
+      tooltip.innerHTML = `<div style="font-weight:600;margin-bottom:4px">${title}</div>` + rows.map(([k, v]) => `<div class="tip-row"><span style="color:var(--muted-foreground)">${k}</span><span class="mono">${v}</span></div>`).join("");
+      tooltip.style.display = "block";
+      const box = svg.getBoundingClientRect();
+      tooltip.style.left = `${Math.min(Math.max(8, evt.clientX - box.left + 12), Math.max(8, box.width - 270))}px`;
+      tooltip.style.top = `${Math.max(8, evt.clientY - box.top - 72)}px`;
+    }
+    function hideTip() { tooltip.style.display = "none"; }
+    function populateTable() {
+      const rows = [...MEASURED_DATA.geode_packed_ntp.map((d) => ["All-Locked 2-bit (NTP)", d]), ...MEASURED_DATA.geode_dense_packed.map((d) => ["All-Locked Dense-Packed", d])].sort((a, b) => a[1].paramsB - b[1].paramsB);
+      tbody.innerHTML = rows.map(([name, d]) => `<tr><td>${name}</td><td class="mono">${d.paramsB.toFixed(3)}B</td><td class="mono">${d.gib.toFixed(2)} GiB (${d.mb.toFixed(1)} MiB)</td><td>${d.label}</td><td class="mono">${d.source}</td></tr>`).join("");
+    }
+    function render() {
+      svg.innerHTML = "";
+      const W = 840, H = 360, m = { top: 20, right: 28, bottom: 46, left: 58 }, pw = W - m.left - m.right, ph = H - m.top - m.bottom;
+      const all = [...MEASURED_DATA.geode_packed_ntp, ...MEASURED_DATA.geode_dense_packed];
+      const maxTestedB = Math.max(...all.map((d) => d.paramsB)), xMax = Math.ceil((maxTestedB + 0.08) * 10) / 10, yMax = togStd.checked ? 22 : 13;
+      const xScale = (v) => m.left + (v / xMax) * pw, yScale = (v) => m.top + ph - (Math.min(v, yMax) / yMax) * ph;
+      const g = el("g"); svg.appendChild(g);
+      const yCeil = yScale(GPU_CEILING_GIB);
+      g.appendChild(el("rect", { x: m.left, y: yCeil, width: pw, height: yScale(0) - yCeil, fill: "var(--success)", "fill-opacity": "0.07" }));
+      for (let yv = 0; yv <= yMax; yv += (yMax > 15 ? 4 : 2)) {
+        const yy = yScale(yv);
+        g.appendChild(el("line", { x1: m.left, y1: yy, x2: m.left + pw, y2: yy, stroke: "var(--border)", "stroke-opacity": 0.6 }));
+        g.appendChild(el("text", { x: m.left - 8, y: yy + 4, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 12, class: "mono" }, `${yv}`));
+      }
+      for (const xv of [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4].filter((v) => v <= xMax + 1e-6)) {
+        const xx = xScale(xv);
+        g.appendChild(el("line", { x1: xx, y1: m.top, x2: xx, y2: m.top + ph, stroke: "var(--border)", "stroke-opacity": 0.45 }));
+        g.appendChild(el("text", { x: xx, y: m.top + ph + 18, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 12, class: "mono" }, xv === 0 ? "0" : `${xv.toFixed(1)}B`));
+      }
+      g.appendChild(el("text", { x: m.left + pw / 2, y: H - 8, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 13, "font-weight": 500 }, "Tested Logical Model Size (Billions of Parameters)"));
+      g.appendChild(el("text", { x: 16, y: m.top + ph / 2, "text-anchor": "middle", transform: `rotate(-90 16 ${m.top + ph / 2})`, fill: "var(--muted-foreground)", "font-size": 13, "font-weight": 500 }, "Peak CUDA Allocation (GiB)"));
+      g.appendChild(el("line", { x1: m.left, y1: yCeil, x2: m.left + pw, y2: yCeil, stroke: "var(--error)", "stroke-width": 2, "stroke-dasharray": "6 4" }));
+      g.appendChild(el("text", { x: m.left + pw - 6, y: yCeil - 6, "text-anchor": "end", fill: "var(--error)", "font-size": 12, "font-weight": 600 }, "RTX 5070 Usable Ceiling (11.49 GiB)"));
+      if (togStd.checked) {
+        const curve = (fn) => { const pts = []; for (let p = 0.02; p <= maxTestedB + 0.001; p += 0.02) { const v = fn(p); if (v <= yMax) pts.push(`${xScale(p).toFixed(1)},${yScale(v).toFixed(1)}`); } return pts.join(" "); };
+        g.appendChild(el("polyline", { points: curve(STD_FP32_GIB), fill: "none", stroke: "var(--error)", "stroke-width": 2.2 }));
+        g.appendChild(el("polyline", { points: curve(STD_BF16_GIB), fill: "none", stroke: "var(--warning)", "stroke-width": 2.2, "stroke-dasharray": "6 2.5 1.8 2.5" }));
+        const xCross = xScale((GPU_CEILING_GIB - 1.5) / 14.90);
+        const xCrossBf16 = xScale((GPU_CEILING_GIB - 1.5) / 13.04);
+        g.appendChild(el("circle", { cx: xCross, cy: yCeil, r: 4, fill: "var(--error)" }));
+        g.appendChild(el("circle", { cx: xCrossBf16, cy: yCeil, r: 4, fill: "var(--warning)" }));
+        g.appendChild(el("text", { x: xScale(0.95), y: yScale(STD_FP32_GIB(0.95)) - 6, "text-anchor": "end", fill: "var(--error)", "font-size": 12, "font-weight": 600 }, "FP32 AdamW (estimated limit ~0.67B)"));
+        g.appendChild(el("text", { x: xScale(1.05) + 6, y: yScale(STD_BF16_GIB(1.05)) + 10, "text-anchor": "start", fill: "var(--warning)", "font-size": 12, "font-weight": 600 }, "BF16 + FP32 AdamW (estimated limit ~0.77B)"));
+      }
+      function plot(pts, color, dashed, shape, name) {
+        const s = [...pts].sort((a, b) => a.paramsB - b.paramsB);
+        if (s.length >= 2) g.appendChild(el("polyline", { points: s.map((d) => `${xScale(d.paramsB).toFixed(1)},${yScale(d.gib).toFixed(1)}`).join(" "), fill: "none", stroke: color, "stroke-width": 2.6, ...(dashed ? { "stroke-dasharray": dashed } : {}) }));
+        for (const d of s) {
+          const cx = xScale(d.paramsB), cy = yScale(d.gib);
+          const mk = shape === "diamond" ? el("polygon", { points: `${cx},${cy - 6} ${cx + 6},${cy} ${cx},${cy + 6} ${cx - 6},${cy}`, fill: color, stroke: "var(--card)", "stroke-width": 1.6, style: "cursor:pointer" })
+            : shape === "square" ? el("rect", { x: cx - 5, y: cy - 5, width: 10, height: 10, rx: 1.5, fill: color, stroke: "var(--card)", "stroke-width": 1.6, style: "cursor:pointer" })
+            : el("circle", { cx, cy, r: 5.5, fill: color, stroke: "var(--card)", "stroke-width": 1.6, style: "cursor:pointer" });
+          mk.addEventListener("mousemove", (e) => showTip(e, name, [["Config", d.label], ["Params", `${d.paramsB.toFixed(3)}B`], ["Peak VRAM", `${d.gib.toFixed(2)} GiB (${d.mb.toFixed(1)} MiB)`], ["Benchmark", d.source]]));
+          mk.addEventListener("mouseleave", hideTip);
+          g.appendChild(mk);
+        }
+      }
+      plot(MEASURED_DATA.geode_packed_ntp, "var(--chart-1)", null, "circle", "GEODE All-Locked 2-bit (NTP)");
+      if (togPack.checked) plot(MEASURED_DATA.geode_dense_packed, "var(--chart-3)", null, "diamond", "GEODE All-Locked Dense-Packed");
+      const lastNtp = MEASURED_DATA.geode_packed_ntp[MEASURED_DATA.geode_packed_ntp.length - 1];
+      g.appendChild(el("text", { x: xScale(lastNtp.paramsB) + 9, y: yScale(lastNtp.gib) + 14, fill: "var(--chart-1)", "font-size": 12, "font-weight": 600, class: "mono" }, `1.26B: ${lastNtp.gib.toFixed(2)} GiB`));
+      if (togPack.checked) {
+        const lastP = MEASURED_DATA.geode_dense_packed[MEASURED_DATA.geode_dense_packed.length - 1];
+        g.appendChild(el("text", { x: xScale(lastP.paramsB) + 9, y: yScale(lastP.gib) - 6, fill: "var(--chart-3)", "font-size": 12, "font-weight": 600, class: "mono" }, `Packed: ${lastP.gib.toFixed(2)} GiB`));
+      }
+      g.appendChild(el("rect", { x: m.left, y: m.top, width: pw, height: ph, fill: "none", stroke: "var(--border)" }));
+    }
+    [togStd, togPack].forEach((cb) => cb.addEventListener("change", render));
+    populateTable();
+    render();
+  </script>
+</body>
+</html>

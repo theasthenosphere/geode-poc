@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you reference this proof-of-concept research, please cite it as below."
+title: "GEODE: Additive Ternary Bank Growth on a Single 12 GB GPU"
+version: 0.1.0-draft
+authors:
+  - alias: "theasthenosphere"
+keywords:
+  - continual-learning
+  - ternary-neural-networks
+  - parameter-efficient-growth
+  - consumer-gpu
+  - modular-transformers
+license: "PolyForm-Noncommercial-1.0.0"
+license-url: "https://polyformproject.org/licenses/noncommercial/1.0.0"

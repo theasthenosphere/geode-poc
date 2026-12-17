@@ -1,0 +1,23 @@
+# Model weights, packed binaries, and datasets (never commit)
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.parquet
+*.jsonl
+*.npy
+*.npz
+
+# Local logs, caches, environments, secrets
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+*.log
+nvme_tier_store/
+/tmp/
+
+# Internal release checklist (lists excluded private symbols; never publish)
+IP_BOUNDARY_AND_CLEANROOM_CHECKLIST.md
