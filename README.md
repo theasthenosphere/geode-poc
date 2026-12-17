@@ -28,7 +28,7 @@ With the added banks active, the short packed sample kept 233 of the base's 239 
 
 This repository reproduces the growth and rollback mechanism on a small synthetic model. The larger figures are reported internal measurements. See the benchmark summary for evaluation sizes and paired results.
 
-- [Whitepaper draft](WHITEPAPER_DRAFT.md)
+- [Whitepaper](WHITEPAPER.md)
 - [Run-level benchmark evidence](docs/benchmark_evidence.md)
 - [VRAM chart](docs/geode_vram_scaling_chart.html)
 

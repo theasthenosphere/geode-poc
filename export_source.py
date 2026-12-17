@@ -9,7 +9,7 @@ PUBLIC_FILES = (
     "CITATION.cff",
     "LICENSE",
     "README.md",
-    "WHITEPAPER_DRAFT.md",
+    "WHITEPAPER.md",
     "docs/benchmark_evidence.md",
     "docs/geode_vram_scaling_chart.html",
     "export_source.py",
