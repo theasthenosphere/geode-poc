@@ -28,8 +28,13 @@ With the added banks active, the short packed sample kept 233 of the base's 239 
 
 This repository reproduces the growth and rollback mechanism on a small synthetic model. The larger figures are reported internal measurements. See the benchmark summary for evaluation sizes and paired results.
 
+## Training-efficiency update (2026-12-22)
+
+A bounded RTX 5070 study on a 1.087B-parameter 12-bank model measured a fused-bank no-cache execution path with pre-cast BF16 weights: normal-step median improved from 8.871 s to 5.397 s (1.6437×) in a 256-step paired continuation (1,048,576 processed tokens per arm), with peak allocated memory 9.03→9.80 GB and no held-out probe degradation over 16/64/256-step gates. Projected nominal full-horizon time at the sustained median dropped from ~9 months to ~5.5 months. These are short-horizon, single-seed development measurements; see the [training-efficiency notes](docs/training_efficiency_20261222.md) for scope and caveats.
+
 - [Whitepaper](WHITEPAPER.md)
 - [Run-level benchmark evidence](docs/benchmark_evidence.md)
+- [Training-efficiency notes (2026-12-22)](docs/training_efficiency_20261222.md)
 - [VRAM chart](docs/geode_vram_scaling_chart.html)
 
 ## License

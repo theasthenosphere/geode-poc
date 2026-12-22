@@ -12,6 +12,7 @@ PUBLIC_FILES = (
     "WHITEPAPER.md",
     "docs/benchmark_evidence.md",
     "docs/geode_vram_scaling_chart.html",
+    "docs/training_efficiency_20261222.md",
     "export_source.py",
     "geode_poc/__init__.py",
     "geode_poc/checkpoint.py",
