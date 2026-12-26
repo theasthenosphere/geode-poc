@@ -8,11 +8,52 @@ an [out, in] FP32 weight tensor in the autograd graph.
 from __future__ import annotations
 
 import math
+import os
 from typing import Optional, Tuple
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+try:
+    import triton
+    import triton.language as tl
+
+    _TRITON_AVAILABLE = True
+except Exception:  # pragma: no cover
+    triton = None
+    tl = None
+    _TRITON_AVAILABLE = False
+
+
+if _TRITON_AVAILABLE:
+
+    @triton.jit
+    def _unpack_2bit_poc_kernel(
+        p_ptr,
+        s_ptr,
+        w_ptr,
+        out_f,
+        in_f,
+        stride,
+        kind: tl.constexpr,
+        block: tl.constexpr,
+    ):
+        ix = tl.program_id(0) * block + tl.arange(0, block)
+        mask = ix < out_f * in_f
+        row = ix // in_f
+        col = ix % in_f
+        v = tl.load(p_ptr + row * stride + (col >> 2), mask=mask, other=0)
+        c = (v >> ((col & 3) * 2)) & 3
+        sign = tl.where(c == 2, -1, c).to(tl.float32)
+        sc = tl.load(s_ptr + row, mask=mask, other=0.0)
+        if kind == 0:
+            res = (sign * sc).to(tl.float32)
+        elif kind == 1:
+            res = (sign.to(tl.bfloat16) * sc.to(tl.bfloat16)).to(tl.bfloat16)
+        else:
+            res = (sign.to(tl.float16) * sc.to(tl.float16)).to(tl.float16)
+        tl.store(w_ptr + ix, res, mask=mask)
 
 
 def _quantize_ternary_rowwise(w: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -39,8 +80,10 @@ def _pack_2bit(codes_i8: torch.Tensor) -> Tuple[torch.Tensor, int]:
     return packed.contiguous(), in_f
 
 
-def _unpack_2bit(packed: torch.Tensor, in_features: int, scale: torch.Tensor, dtype: torch.dtype) -> torch.Tensor:
-    """Transiently decode 2-bit uint8 codes + per-row scale back to weighted ternary matrix."""
+def _unpack_2bit_eager(
+    packed: torch.Tensor, in_features: int, scale: torch.Tensor, dtype: torch.dtype
+) -> torch.Tensor:
+    """Eager fallback: transiently decode 2-bit uint8 codes + per-row scale."""
     out_f, n_bytes = packed.shape
     c0 = (packed & 0x03).to(torch.int8)
     c1 = ((packed >> 2) & 0x03).to(torch.int8)
@@ -50,6 +93,39 @@ def _unpack_2bit(packed: torch.Tensor, in_features: int, scale: torch.Tensor, dt
     # Map {0 -> 0, 1 -> +1, 2 -> -1}
     vals = torch.where(codes == 2, -1, codes).to(dtype)
     return vals * scale.to(dtype)
+
+
+def _unpack_2bit(
+    packed: torch.Tensor, in_features: int, scale: torch.Tensor, dtype: torch.dtype
+) -> torch.Tensor:
+    """Transiently decode 2-bit uint8 codes + per-row scale back to weighted ternary matrix.
+
+    Uses a single-pass coalesced Triton kernel on CUDA when available (disable via
+    `GEODE_POC_TRITON_UNPACK=0`), falling back bit-identically to eager PyTorch.
+    """
+    use_triton = (
+        _TRITON_AVAILABLE
+        and packed.device.type == "cuda"
+        and scale.device == packed.device
+        and dtype in (torch.float32, torch.bfloat16, torch.float16)
+        and os.environ.get("GEODE_POC_TRITON_UNPACK", "1").strip().lower()
+        not in ("0", "false", "off", "no")
+    )
+    if not use_triton:
+        return _unpack_2bit_eager(packed, in_features, scale, dtype)
+    out_f, stride = packed.shape
+    n_total = out_f * in_features
+    out = torch.empty((out_f, in_features), device=packed.device, dtype=dtype)
+    if n_total == 0:
+        return out
+    kind = {torch.float32: 0, torch.bfloat16: 1, torch.float16: 2}[dtype]
+    p_c = packed.contiguous()
+    s_c = scale.contiguous().view(-1)
+    _unpack_2bit_poc_kernel[(triton.cdiv(n_total, 1024),)](
+        p_c, s_c, out, out_f, in_features, stride, kind, 1024,
+        num_warps=4, enable_fp_fusion=False,
+    )
+    return out
 
 
 class _PackedTernaryLinearFn(torch.autograd.Function):
