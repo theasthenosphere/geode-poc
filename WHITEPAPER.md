@@ -28,9 +28,9 @@ where:
 
 ### 1.2 All-Locked Expansion & Packed Incumbent Residency
 When growing from $K \to K+1$ banks:
-1. **Strict Incumbent Freezing (`all_incumbents`):** Embeddings, attention projections, layer norms, output head, and all incumbent banks $0 \dots K-1$ have `requires_grad = False` and zero optimizer states. The minimal PoC keeps derivatives through frozen FFN inputs so gradients can reach earlier trainable banks.
+1. **Strict Incumbent Freezing (`all_incumbents`):** Embeddings, attention projections, layer norms, output head, and all incumbent banks $0 \dots K-1$ have `requires_grad = False` and are excluded from the newly constructed growth optimizer. The minimal PoC keeps derivatives through frozen FFN inputs so gradients can reach earlier trainable banks.
 2. **2-Bit Packed Residency:** Frozen incumbent `BitLinear` weights are packed to 2-bit ternary codes plus scales (`~20.6 MiB` per `84.9M`-parameter bank vs. `~324 MiB` in FP32, a ~15.7× reduction) and dequantized transiently during forward and backward without retaining full FP32 weight tensors for backward.
-3. **Independent Routing:** Newborn growth banks use independent input routers so they never displace incumbent banks inside a competitive Top-K routing pool.
+3. **Independent Routing:** Newborn growth banks use independent input routers rather than competing for a fixed Top-K routing pool; their enabled contributions can still change prior-task outputs.
 The synthetic example uses ordinary next-token loss, KL divergence, and a simple routing loss to exercise the update path.
 
 ## 2. Larger-model experiments
@@ -54,6 +54,7 @@ Lifelong-MoE expands through distribution-specialized experts. LLaMA Pro inserts
 
 ## 4. Reproduction and scope
 
-Run the commands in the README to reproduce the CPU regression tests for the minimal implementation. The larger results are sourced from saved experimental reports. The public draft contains no corresponding large-model checkpoints, full recipes or evaluation assets. Training-data provenance and disjointness for those runs require separate evidence. The large-model runs used short adaptation budgets, and the capability scores establish neither broad retention nor full domain competence.
+Run the commands in the README and the [public reproducibility lab](reproducibles_lab/README.md) to reproduce the CPU regression tests and six controlled synthetic growth cycles. See the [claim/evidence matrix](docs/claim_evidence.md) for current limitations. The larger results are sourced from saved experimental reports. The public draft contains no corresponding large-model checkpoints, full recipes or evaluation assets. Training-data provenance and disjointness for those runs require separate evidence. The large-model runs used short adaptation budgets, and the capability scores establish neither broad retention nor full domain competence.
 
 The chart includes analytical AdamW references with a fixed 1.5 GiB allowance for overhead. Their capacity crossings are estimates under that assumption.
+

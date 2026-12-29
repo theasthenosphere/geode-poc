@@ -20,6 +20,10 @@ save_checkpoint(model, "grown.pt")
 restored = load_checkpoint("grown.pt")
 ```
 
+## Reproducible mechanics and scientific scope
+
+Run the [public reproducibility lab](reproducibles_lab/README.md) for two successive growth cycles across three seeds. All six tested cycles preserve birth logits, frozen state, disabled rollback and checkpoint reload exactly. Active prior outputs changed in all six; random-token fitting is not a semantic capability test. See the [claim/evidence matrix](docs/claim_evidence.md) for the distinction between re-executable, reported, mixed and unestablished results.
+
 ## Larger-model results
 
 On a single RTX 5070, the larger experiment grew a 1.087B model to 1.257B logical parameters in two adaptation cycles, training about 84.94M parameters per cycle. The longer packed run peaked at 5.29 GiB of CUDA allocation and reduced held-out next-token loss for both domains at their respective adaptation stages. At each cycle, disabling the newest bank yielded a reported maximum logit difference of 0.0 from the pre-cycle model on the tested inputs.
@@ -47,3 +51,4 @@ A bounded RTX 5070 study on a 1.087B-parameter 12-bank model measured a fused-ba
 The code is source-available under [PolyForm Noncommercial 1.0.0](LICENSE).
 
 Run `python export_source.py geode-poc-source.zip` to create a local source archive from the explicit release file list. Review that archive before distribution.
+

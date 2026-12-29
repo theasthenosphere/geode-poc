@@ -11,6 +11,13 @@ PUBLIC_FILES = (
     "README.md",
     "WHITEPAPER.md",
     "docs/benchmark_evidence.md",
+    "docs/claim_evidence.md",
+    "docs/research/2026-12-29/README.md",
+    "docs/research/2026-12-29/observations.json",
+    "docs/research/2026-12-29/verify_observations.py",
+    "reproducibles_lab/README.md",
+    "reproducibles_lab/run.py",
+    "reproducibles_lab/results.json",
     "docs/geode_vram_scaling_chart.html",
     "docs/training_efficiency_20261222.md",
     "docs/training_efficiency_20261225.md",
@@ -55,3 +62,4 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     export_source(Path(__file__).resolve().parent, args.output)
+

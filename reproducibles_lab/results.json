@@ -1,0 +1,136 @@
+{
+  "scope": "synthetic random tokens; no meaningful semantic acquisition test",
+  "torch_version": "2.8.0+cpu",
+  "steps": 32,
+  "runs": [
+    {
+      "seed": 7,
+      "cycles": [
+        {
+          "cycle": 1,
+          "bank": 2,
+          "birth_max_diff": 0.0,
+          "frozen_drift": 0.0,
+          "rollback_max_diff": 0.0,
+          "reload_max_diff": 0.0,
+          "fit_ce_before": 10.44771671295166,
+          "fit_ce_after": 0.40638771653175354,
+          "held_ce_before": 10.530610084533691,
+          "held_ce_after": 11.14669418334961,
+          "held_acc_before": 0.03333333507180214,
+          "held_acc_after": 0.01666666753590107,
+          "active_old_ce_before": 10.532598495483398,
+          "active_old_ce_after": 11.007551193237305,
+          "active_old_acc_before": 0.0,
+          "active_old_acc_after": 0.03333333507180214,
+          "active_old_logit_max_diff": 23.598520278930664
+        },
+        {
+          "cycle": 2,
+          "bank": 3,
+          "birth_max_diff": 0.0,
+          "frozen_drift": 0.0,
+          "rollback_max_diff": 0.0,
+          "reload_max_diff": 0.0,
+          "fit_ce_before": 10.265910148620605,
+          "fit_ce_after": 0.3212055265903473,
+          "held_ce_before": 10.570534706115723,
+          "held_ce_after": 10.087233543395996,
+          "held_acc_before": 0.01666666753590107,
+          "held_acc_after": 0.02500000037252903,
+          "active_old_ce_before": 11.007551193237305,
+          "active_old_ce_after": 10.561033248901367,
+          "active_old_acc_before": 0.03333333507180214,
+          "active_old_acc_after": 0.03333333507180214,
+          "active_old_logit_max_diff": 20.479679107666016
+        }
+      ]
+    },
+    {
+      "seed": 19,
+      "cycles": [
+        {
+          "cycle": 1,
+          "bank": 2,
+          "birth_max_diff": 0.0,
+          "frozen_drift": 0.0,
+          "rollback_max_diff": 0.0,
+          "reload_max_diff": 0.0,
+          "fit_ce_before": 9.784799575805664,
+          "fit_ce_after": 0.051631297916173935,
+          "held_ce_before": 11.475220680236816,
+          "held_ce_after": 12.163698196411133,
+          "held_acc_before": 0.0,
+          "held_acc_after": 0.01666666753590107,
+          "active_old_ce_before": 9.469010353088379,
+          "active_old_ce_after": 11.516154289245605,
+          "active_old_acc_before": 0.01666666753590107,
+          "active_old_acc_after": 0.01666666753590107,
+          "active_old_logit_max_diff": 20.178586959838867
+        },
+        {
+          "cycle": 2,
+          "bank": 3,
+          "birth_max_diff": 0.0,
+          "frozen_drift": 0.0,
+          "rollback_max_diff": 0.0,
+          "reload_max_diff": 0.0,
+          "fit_ce_before": 11.394688606262207,
+          "fit_ce_after": 0.2570157051086426,
+          "held_ce_before": 11.791930198669434,
+          "held_ce_after": 11.047164916992188,
+          "held_acc_before": 0.008333333767950535,
+          "held_acc_after": 0.0,
+          "active_old_ce_before": 11.516154289245605,
+          "active_old_ce_after": 9.922483444213867,
+          "active_old_acc_before": 0.01666666753590107,
+          "active_old_acc_after": 0.008333333767950535,
+          "active_old_logit_max_diff": 27.38199234008789
+        }
+      ]
+    },
+    {
+      "seed": 43,
+      "cycles": [
+        {
+          "cycle": 1,
+          "bank": 2,
+          "birth_max_diff": 0.0,
+          "frozen_drift": 0.0,
+          "rollback_max_diff": 0.0,
+          "reload_max_diff": 0.0,
+          "fit_ce_before": 8.720937728881836,
+          "fit_ce_after": 0.415200412273407,
+          "held_ce_before": 9.328082084655762,
+          "held_ce_after": 9.215347290039062,
+          "held_acc_before": 0.008333333767950535,
+          "held_acc_after": 0.0416666679084301,
+          "active_old_ce_before": 9.51804256439209,
+          "active_old_ce_after": 9.972095489501953,
+          "active_old_acc_before": 0.008333333767950535,
+          "active_old_acc_after": 0.02500000037252903,
+          "active_old_logit_max_diff": 22.242145538330078
+        },
+        {
+          "cycle": 2,
+          "bank": 3,
+          "birth_max_diff": 0.0,
+          "frozen_drift": 0.0,
+          "rollback_max_diff": 0.0,
+          "reload_max_diff": 0.0,
+          "fit_ce_before": 9.797975540161133,
+          "fit_ce_after": 0.5786784887313843,
+          "held_ce_before": 9.757092475891113,
+          "held_ce_after": 10.219613075256348,
+          "held_acc_before": 0.01666666753590107,
+          "held_acc_after": 0.01666666753590107,
+          "active_old_ce_before": 9.972095489501953,
+          "active_old_ce_after": 9.47678279876709,
+          "active_old_acc_before": 0.02500000037252903,
+          "active_old_acc_after": 0.0416666679084301,
+          "active_old_logit_max_diff": 23.394699096679688
+        }
+      ]
+    }
+  ]
+}

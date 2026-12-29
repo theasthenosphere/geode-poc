@@ -67,3 +67,6 @@ Source report SHA-256 `adb9db38145c87f8f45ffe9185b274ed99248e2ff43048060711082b6
 Ablated logit error compares against the immediately preceding model with the current cycle’s new bank disabled. Logit differences are reported to eight decimal places.
 
 The Math comparison uses the checkpoint immediately after its adaptation cycle. It does not measure Math retention after Code training.
+
+
+For scientific interpretation and evidence boundaries, see the [claim/evidence matrix](claim_evidence.md).

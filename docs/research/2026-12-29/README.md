@@ -81,9 +81,12 @@ The original uniform trajectory had 146 sampled evaluations through step 149,504
 
 ## 7. What the research supports today
 
-- Exact frozen-state and disabled-path recovery on the tested inputs, with trained acquisition in bounded tasks.
+- Exact frozen-state and disabled-path recovery on the tested inputs, with trained acquisition in bounded tasks; neither establishes active retention or broad transfer.
 - A reproducible instability failure that can be mitigated at its diagnosed boundary.
 - An experiment where old-domain active retention and arithmetic acquisition coexisted under a smaller old-teacher budget.
 - Strong reasons to distinguish internal feature representation from reliable answer generation, and to measure generalization across genuinely disjoint structures and formats.
 
 Unestablished: broad continual capability growth, full reasoning, indefinite retention under repeated learning, parity to well-trained matched static models across tasks, and favorable lifetime training economics. The next test is long-horizon, matched, checkpointed training plus independently initialized repetitions; we will retain non-promotions rather than cherry-pick a successful checkpoint.
+
+
+For an independently runnable public mechanism experiment, see the [public lab](../../../reproducibles_lab/README.md). For calibrated claim levels and unresolved gates, see the [claim/evidence matrix](../../claim_evidence.md).
