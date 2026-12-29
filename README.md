@@ -38,6 +38,10 @@ A bounded RTX 5070 study on a 1.087B-parameter 12-bank model measured a fused-ba
 - [Training-efficiency notes (2026-12-25)](docs/training_efficiency_20261225.md) — consumer RTX 5070 push (`4,376 tok/s`, ~26.5 days / 10B tokens), single-pass Triton 2-bit unpack, and seekable Zstd token storage
 - [VRAM chart](docs/geode_vram_scaling_chart.html)
 
+## Development research update (2026-12-29)
+
+[Reported controlled-study results and limitations](docs/research/2026-12-29/README.md) cover numerical collapse recovery, bank-size and matched retention studies, carry-pattern coverage, hidden representation versus exact answer generation, and the ongoing longer training experiment. Includes aggregate observations and a numerical consistency checker; it does not release research-only training implementation, datasets, or model weights.
+
 ## License
 
 The code is source-available under [PolyForm Noncommercial 1.0.0](LICENSE).

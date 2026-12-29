@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "reported_on": "2026-12-29",
+  "public_source_pin": "49daedbc7f835ef89575f44faf169d31be0deb9a",
+  "evidence_class": "Reported internal bounded research observations; public verifier checks aggregate arithmetic, not trained-model reproduction.",
+  "studies": {
+    "projection": {
+      "study": "CAP332",
+      "novel_ce": {
+        "control": 4.40848665181438,
+        "projected": 4.398402921374297
+      },
+      "old_kl": {
+        "prior": [
+          0.01974035569133124,
+          0.009320438957960872
+        ],
+        "technical": [
+          0.02429037446378495,
+          0.008028493089685234
+        ],
+        "economics": [
+          0.02049907429577553,
+          0.010129028745360103
+        ],
+        "science": [
+          0.02061860003816638,
+          0.009749641419623463
+        ]
+      },
+      "frozen_equal": true,
+      "rollback_exact": true
+    },
+    "reasoning_control": {
+      "study": "CAP334",
+      "sealed_n": 256,
+      "exact_at_base": 0,
+      "growth_exact": 1,
+      "matched_exact": 1,
+      "constant_answer_exact": 5,
+      "growth_numeric_with_stop": 80,
+      "matched_numeric_with_stop": 48,
+      "base_targets": 3133440,
+      "base_parameters": 11609392
+    },
+    "collapse": {
+      "studies": [
+        "CAP343",
+        "CAP345",
+        "CAP348"
+      ],
+      "n_train": 444,
+      "n_fit": 64,
+      "n_dev": 64,
+      "large_bank_pre_step": 15360,
+      "large_bank_pre_fit": 64,
+      "large_bank_pre_dev": 25,
+      "large_bank_collapsed_step": 16384,
+      "large_bank_collapsed_fit": 0,
+      "large_bank_collapsed_dev": 0,
+      "first_loss_gt5": 15550,
+      "first_grad_norm_gt1e6": 15561,
+      "first_clip_overflow": 15564,
+      "finite_fp64_norm_at_overflow": 2.4417294207096443e+27,
+      "matched_512_update_arms": [
+        {
+          "arm": "control",
+          "fit": 0,
+          "dev": 0,
+          "zero_clipped_steps": 475
+        },
+        {
+          "arm": "higher_precision_norm",
+          "fit": 4,
+          "dev": 2,
+          "zero_clipped_steps": 0
+        },
+        {
+          "arm": "boundary_derivative_intervention",
+          "fit": 63,
+          "dev": 23,
+          "zero_clipped_steps": 0
+        }
+      ],
+      "corrected_final_step": 17408,
+      "corrected_fit": 64,
+      "corrected_dev": 26,
+      "corrected_dev_ce": 2.600850224494934,
+      "rollback_exact": true
+    },
+    "capacity": {
+      "study": "CAP346",
+      "device": "NVIDIA L4",
+      "arms": [
+        {
+          "arm": "small",
+          "new_parameters": 1181196,
+          "novel_targets": 2088960,
+          "novel_ce": 4.314732551574707,
+          "old_kl": 0.09609942883253098
+        },
+        {
+          "arm": "large",
+          "new_parameters": 2360844,
+          "novel_targets": 2088960,
+          "novel_ce": 4.280313491821289,
+          "old_kl": 0.11241582781076431
+        },
+        {
+          "arm": "sequential",
+          "new_parameters": 2362392,
+          "novel_targets": 2088960,
+          "novel_ce": 4.304787635803223,
+          "old_kl": 0.09050795435905457
+        }
+      ],
+      "rollback_exact": true
+    },
+    "capacity_proportional": {
+      "study": "CAP347",
+      "device": "NVIDIA L4",
+      "arms": [
+        {
+          "arm": "small",
+          "new_parameters": 1181196,
+          "novel_targets": 2088960,
+          "novel_ce": 4.316407203674316,
+          "old_kl": 0.09002657979726791
+        },
+        {
+          "arm": "large",
+          "new_parameters": 2360844,
+          "novel_targets": 4177920,
+          "novel_ce": 4.207657337188721,
+          "old_kl": 0.16056570410728455
+        },
+        {
+          "arm": "sequential",
+          "new_parameters": 2362392,
+          "novel_targets": 4177920,
+          "novel_ce": 4.237150192260742,
+          "old_kl": 0.13256725668907166
+        }
+      ],
+      "rollback_exact": true,
+      "cross_run_fingerprint_equal": false
+    },
+    "format": {
+      "study": "CAP424",
+      "n_per_format": 128,
+      "step16384": [
+        3,
+        3,
+        12,
+        63,
+        0,
+        0
+      ],
+      "step32768": [
+        111,
+        92,
+        84,
+        110,
+        0,
+        0
+      ],
+      "at32768_any_familiar": 128,
+      "at32768_all_familiar": 60,
+      "at32768_any_held_wording": 0
+    },
+    "active_retention_failure": {
+      "study": "CAP428",
+      "targets_per_domain": 32704,
+      "parent_ce": [
+        4.406094157299184,
+        3.851674402763232,
+        4.111594616317002
+      ],
+      "active_ce": [
+        16.157551864355277,
+        17.704971701664935,
+        15.962411301943188
+      ],
+      "domain_names": [
+        "prior",
+        "technical",
+        "economics"
+      ],
+      "rollback_logits_exact": true
+    },
+    "maintenance": {
+      "study": "CAP444",
+      "updates": 2048,
+      "answer_targets": 81920,
+      "old_teacher_targets_dense": 1046528,
+      "old_teacher_targets_sparse": 261632,
+      "original_n": 512,
+      "original_exact_dense": 389,
+      "original_exact_sparse": 405,
+      "width_n": 512,
+      "width_exact_dense": 179,
+      "width_exact_sparse": 190,
+      "held_wording_exact_both": 0,
+      "old_active_gates_pass_both": true,
+      "rollback_exact": true
+    },
+    "rule_conditioning": {
+      "study": "CAP456",
+      "updates": 512,
+      "matched_answer_targets": 20480,
+      "seen_valid_rule": 87,
+      "seen_n": 442,
+      "held_valid_rule": 25,
+      "held_n": 114,
+      "neutral_valid_seen": 0,
+      "neutral_valid_held": 0,
+      "full_correct_rule_and_neutral": 0,
+      "old_active_gates_pass": false
+    },
+    "carry_topology": {
+      "study": "CAP460",
+      "families": 512,
+      "represented_paths": 6,
+      "held_paths": [
+        "010",
+        "101"
+      ],
+      "families_per_path": 64,
+      "represented_exact": 373,
+      "represented_n": 384,
+      "held_exact": 36,
+      "held_n": 128,
+      "held_101_exact": 0,
+      "held_101_n": 64,
+      "held_101_first_digit_correct": 64,
+      "held_wording_exact": 0
+    },
+    "matched_coverage": {
+      "studies": [
+        "CAP462",
+        "CAP464"
+      ],
+      "fresh_families_each": 4096,
+      "common_families": 3072,
+      "contrast_families": 1024,
+      "held_three_digit_n": 128,
+      "fresh_four_digit_n": 64,
+      "step2048": {
+        "direct_answer_targets": 81920,
+        "control_three_digit_exact": 38,
+        "diverse_three_digit_exact": 50,
+        "control_three_digit_ce": 0.54404,
+        "diverse_three_digit_ce": 0.41081,
+        "control_four_digit_exact": 15,
+        "diverse_four_digit_exact": 15,
+        "old_retention_control": true,
+        "old_retention_diverse": false
+      },
+      "step8192": {
+        "direct_answer_targets": 327680,
+        "control_three_digit_exact": 36,
+        "diverse_three_digit_exact": 25,
+        "control_four_digit_exact": 37,
+        "diverse_four_digit_exact": 39,
+        "old_retention_control": true,
+        "old_retention_diverse": true
+      },
+      "held_wording_exact_all": 0,
+      "promoted": false
+    },
+    "probe": {
+      "study": "CAP465",
+      "train_families": 768,
+      "held_n": 128,
+      "control2048_carry_joint": 0.648,
+      "diverse2048_carry_joint": 0.781,
+      "control8192_carry_joint": 0.445,
+      "diverse8192_carry_joint": 0.75,
+      "permuted_max": 0.031,
+      "diverse8192_exact": 25,
+      "diverse8192_exact_n": 128,
+      "causal_intervention": false
+    },
+    "ongoing": {
+      "study": "CAP467",
+      "sampled_last_step": 149504,
+      "total_target_updates": 366336,
+      "direct_answer_targets_sampled": 5980160,
+      "sampled_evaluations": 146,
+      "all_novel_exact_zero": true,
+      "completion": false
+    }
+  }
+}
