@@ -24,6 +24,3 @@ If approval has not been obtained, please do not submit a contribution yet. See 
 - [ ] Licenses and attribution are retained.
 - [ ] No private data, source, weights, checkpoints, or secrets are included.
 
-## AI assistance
-
-Disclose material AI assistance, if any, and what you independently reviewed or verified.
