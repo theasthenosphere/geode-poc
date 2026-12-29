@@ -26,3 +26,5 @@ A frozen old model is not the same as preserved active-model behavior. The synth
 For the reported extended studies, see [the research update](../docs/research/2026-12-29/README.md) and [claim/evidence matrix](../docs/claim_evidence.md). The aggregate verifier checks published arithmetic, not the original model predictions. The private research package has separate permissions and is not required to run this lab.
 
 To extend the lab, add a self-contained experiment script and an unselected machine-readable reference result, document inputs, seeds, budget, evaluation, negative cases and expected invariants, and extend the explicit source export list.
+
+Packaging verification (2026-12-29): the complete public pytest invocation returned 11 passed and one skipped (GPU/Triton-dependent test on the CPU host). The public lab itself executed all six growth cycles; the aggregate checker and source ZIP export also succeeded.
