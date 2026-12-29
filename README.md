@@ -39,7 +39,7 @@ A bounded RTX 5070 study on a 1.087B-parameter 12-bank model measured a fused-ba
 - [Whitepaper](WHITEPAPER.md)
 - [Run-level benchmark evidence](docs/benchmark_evidence.md)
 - [Training-efficiency notes (2026-12-22)](docs/training_efficiency_20261222.md)
-- [Training-efficiency notes (2026-12-25)](docs/training_efficiency_20261225.md) — consumer RTX 5070 push (`4,376 tok/s`, ~26.5 days / 10B tokens), single-pass Triton 2-bit unpack, and seekable Zstd token storage
+- [Training-efficiency notes (2026-12-25)](docs/training_efficiency_20261225.md) — consumer RTX 5070 push (reported normal-step `4,376 tok/s`; archived 64-step end-to-end `3,562 pred tok/s`; median timing not independently verified), single-pass Triton 2-bit unpack, and seekable Zstd token storage
 - [VRAM chart](docs/geode_vram_scaling_chart.html)
 
 ## Development research update (2026-12-29)
