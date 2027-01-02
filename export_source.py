@@ -5,6 +5,17 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 PUBLIC_FILES = (
+    "reproducibles_lab/transfer/prepare588.py",
+    "reproducibles_lab/transfer/train588.py",
+    "reproducibles_lab/transfer/evaluate588.py",
+    "reproducibles_lab/transfer/reference.json",
+    "reproducibles_lab/transfer/evidence.json",
+    "reproducibles_lab/transfer/verify.py",
+    "reproducibles_lab/transfer/replicate.py",
+    "reproducibles_lab/transfer/requirements.txt",
+    "reproducibles_lab/transfer/README.md",
+    "reproducibles_lab/transfer/FINDINGS.md",
+    "tests/test_transfer_evidence.py",
     ".gitignore",
     "CITATION.cff",
     "LICENSE",
