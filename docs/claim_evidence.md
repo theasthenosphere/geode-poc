@@ -1,9 +1,11 @@
-# Claim and evidence matrix — 2026-12-29
+# Claim and evidence matrix — 2027-01-02
 
 Scientific status, not a product maturity or leaderboard rating. This document is a claim boundary for the README, technical note and result summaries.
 
 | Claim | Evidence level | What the evidence does and does not show |
 |---|---|---|
+| Division to product transfer | [CPU rerun](../reproducibles_lab/transfer/README.md) | CAP588 uses a supplied group prior and complete division table. |
+| Two-step execution, program selection and dispatch | [Recorded predictions](../reproducibles_lab/transfer/verify.py) | CAP605, CAP606 and CAP625 are rescored without native weights. CAP626 is a [reported diagnostic](../reproducibles_lab/transfer/FINDINGS.md). |
 | Zero-gated expansion, frozen incumbent state, disabled-bank rollback and checkpoint reload | Re-executable public mechanics | Six of six growth cycles across three seeds in the public lab; exact on tested CPU inputs. Does not imply exactness on all arithmetic backends or active retention. |
 | Ternary frozen-weight storage and derivative path | Re-executable public unit tests | Packing and gradient behavior on tested tensors; full-training memory and speed require separate measurements. |
 | Expansion of 1.087B to 1.257B logical parameters on RTX 5070 | Reported bounded internal measurements | Two adaptation cycles; CUDA allocation is not total device memory. No full public checkpoint-based reproduction of these runs. |

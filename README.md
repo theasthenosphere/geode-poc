@@ -2,6 +2,12 @@
 
 GEODE (*Growable Engram Order Tiered Decoder Engine*) is a proof of concept for growing a transformer by adding ternary feed-forward banks. It freezes incumbent parameters, packs eligible weights as 2-bit ternary codes with per-row scales, and initializes each new bank's contribution to zero.
 
+## Reproduce the transfer studies · January 2, 2027
+
+Run `python reproducibles_lab/transfer/verify.py` with standard Python to rescore recorded outputs from CAP605, CAP606 and CAP625. The [CPU replication guide](reproducibles_lab/transfer/README.md) also rebuilds all 60 CAP588 fits from synthetic inputs and checks five output hashes.
+
+All five methods solved the source task, yet held product accuracy ranged from 92/960 to 960/960. In the later language study, the system detected 2,494/2,496 temporal cues but routed only 627/1,152 valid temporal requests correctly. See the [findings through CAP626](reproducibles_lab/transfer/FINDINGS.md) for controls, failures and limits.
+
 ## Run the local PoC
 
 ```bash

@@ -1,5 +1,11 @@
 # Public reproducibility lab
 
+## January 2 · Transfer and instruction routing
+
+[Run the CPU experiment and rescore fixed observations](transfer/README.md) · [Research record through CAP626](transfer/FINDINGS.md)
+
+## Earlier reproducibility package
+
 This is a runnable experiment using only the released GEODE PoC. It is not a re-execution of the larger internal research trials. No weights, private datasets or external downloads are needed beyond the project's Python dependencies.
 
 From the repository root:
